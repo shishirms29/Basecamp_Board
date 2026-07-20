@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foreman &mdash; project board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ===== Auth screen ===== -->
+<section id="screen-auth">
+  <div class="auth-stage">
+    <div class="auth-pitch">
+      <span class="brand-mark">&#9670;</span>
+      <h1>Foreman</h1>
+      <p class="auth-pitch-copy">Where a team's work gets<br><em>logged, moved, and finished.</em></p>
+      <ul class="auth-pitch-list">
+        <li>Boards that update the instant someone moves a card</li>
+        <li>Comments with @mentions your team actually sees</li>
+        <li>One ledger of everything in flight, per project</li>
+      </ul>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Log in</button>
+        <button class="auth-tab" data-tab="register">Create account</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <label>Email
+          <input type="email" id="login-email" required autocomplete="email">
+        </label>
+        <label>Password
+          <input type="password" id="login-password" required autocomplete="current-password">
+        </label>
+        <div class="form-error" id="login-error"></div>
+        <button type="submit" class="btn btn-primary">Log in</button>
+      </form>
+
+      <form id="register-form" class="auth-form hidden">
+        <label>Name
+          <input type="text" id="register-name" required autocomplete="name">
+        </label>
+        <label>Email
+          <input type="email" id="register-email" required autocomplete="email">
+        </label>
+        <label>Password
+          <input type="password" id="register-password" required autocomplete="new-password">
+        </label>
+        <div class="form-error" id="register-error"></div>
+        <button type="submit" class="btn btn-primary">Create account</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ===== App shell ===== -->
+<div id="app-shell" class="app-shell hidden">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="link-btn brand-name" id="nav-dashboard"><span class="brand-mark small">&#9670;</span> Foreman</button>
+      <span class="breadcrumb hidden" id="breadcrumb-project"></span>
+    </div>
+    <div class="topbar-right">
+      <div class="bell-wrap">
+        <button class="icon-btn bell-btn" id="notif-bell" aria-label="Notifications">
+          &#128276;
+          <span class="notif-count hidden" id="notif-count">0</span>
+        </button>
+        <div class="notif-panel hidden" id="notif-panel"></div>
+      </div>
+      <div class="user-chip">
+        <span id="current-user-name">&nbsp;</span>
+        <button class="btn btn-ghost small-btn" id="logout-btn">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ---- Dashboard screen ---- -->
+  <main class="screen" id="screen-dashboard">
+    <div class="screen-header">
+      <div>
+        <span class="eyebrow">Your projects</span>
+        <h1>Dashboard</h1>
+      </div>
+      <button class="btn btn-primary" id="new-project-btn">+ New project</button>
+    </div>
+    <div class="project-grid" id="project-grid"></div>
+    <div class="empty-state hidden" id="dashboard-empty">
+      <p class="empty-glyph">&#9670;</p>
+      <h3>No projects yet</h3>
+      <p>Start one and invite your team in — the board updates for everyone live.</p>
+    </div>
+  </main>
+
+  <!-- ---- Board screen ---- -->
+  <main class="screen hidden" id="screen-board">
+    <div class="screen-header">
+      <div>
+        <span class="eyebrow" id="board-project-desc">&nbsp;</span>
+        <h1 id="board-project-name">&nbsp;</h1>
+      </div>
+      <div class="board-actions">
+        <div class="avatar-stack" id="board-members"></div>
+        <button class="btn btn-ghost" id="add-member-btn">+ Invite</button>
+      </div>
+    </div>
+    <div class="board-columns" id="board-columns"></div>
+  </main>
+</div>
+
+<!-- ===== Modals ===== -->
+<div class="modal-backdrop hidden" id="modal-backdrop">
+
+  <div class="modal hidden" id="modal-new-project">
+    <h2>New project</h2>
+    <label>Project name
+      <input type="text" id="np-name" placeholder="e.g. Autumn launch">
+    </label>
+    <label>Description
+      <textarea id="np-desc" rows="3" placeholder="What's this project for?"></textarea>
+    </label>
+    <div class="form-error" id="np-error"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-modal>Cancel</button>
+      <button class="btn btn-primary" id="np-submit">Create project</button>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="modal-add-member">
+    <h2>Invite a teammate</h2>
+    <label>Email address
+      <input type="email" id="am-email" placeholder="name@company.com">
+    </label>
+    <div class="form-error" id="am-error"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-modal>Cancel</button>
+      <button class="btn btn-primary" id="am-submit">Send invite</button>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="modal-new-task">
+    <h2>New task</h2>
+    <label>Title
+      <input type="text" id="nt-title" placeholder="What needs doing?">
+    </label>
+    <label>Description
+      <textarea id="nt-desc" rows="3" placeholder="Add detail (optional)"></textarea>
+    </label>
+    <div class="modal-row">
+      <label>Assignee
+        <select id="nt-assignee"></select>
+      </label>
+      <label>Priority
+        <select id="nt-priority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+      </label>
+    </div>
+    <label>Due date
+      <input type="date" id="nt-due">
+    </label>
+    <div class="form-error" id="nt-error"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-modal>Cancel</button>
+      <button class="btn btn-primary" id="nt-submit">Add task</button>
+    </div>
+  </div>
+
+  <div class="modal modal-wide hidden" id="modal-task-detail">
+    <div class="task-detail-header">
+      <input type="text" id="td-title" class="task-title-input" placeholder="Task title">
+      <button class="icon-btn" data-close-modal aria-label="Close">&times;</button>
+    </div>
+    <div class="task-detail-body">
+      <div class="task-detail-main">
+        <span class="td-label">Description</span>
+        <textarea id="td-desc" rows="4" placeholder="Add detail..."></textarea>
+
+        <span class="td-label">Comments</span>
+        <div class="comment-list" id="td-comment-list"></div>
+        <p class="typing-indicator hidden" id="td-typing"></p>
+        <form id="td-comment-form" class="comment-form">
+          <textarea id="td-comment-input" rows="1" placeholder="Write a comment... use @Name to mention"></textarea>
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </div>
+      <div class="task-detail-side">
+        <span class="td-label">Status</span>
+        <select id="td-status">
+          <option value="todo">To do</option>
+          <option value="in_progress">In progress</option>
+          <option value="done">Done</option>
+        </select>
+
+        <span class="td-label">Assignee</span>
+        <select id="td-assignee"></select>
+
+        <span class="td-label">Priority</span>
+        <select id="td-priority">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+
+        <span class="td-label">Due date</span>
+        <input type="date" id="td-due">
+
+        <button class="btn btn-danger-ghost" id="td-delete">Delete task</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast-root" id="toast-root"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/state.js"></script>
+<script src="js/api.js"></script>
+<script src="js/socket.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/modals.js"></script>
+<script src="js/screens/auth.js"></script>
+<script src="js/screens/dashboard.js"></script>
+<script src="js/screens/board.js"></script>
+<script src="js/screens/taskDetail.js"></script>
+<script src="js/screens/notifications.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
