@@ -1,4 +1,4 @@
-# Basecamp Board — a Trello/Asana-style project management tool
+# Basecamp Board — a project management tool
 
 Group projects, assignable tasks on a kanban board, in-task comments with
 @mentions, live notifications, and real-time updates over WebSockets
